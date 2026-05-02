@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Runner</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/",
+          "playcanvas": "https://cdn.jsdelivr.net/npm/playcanvas@2/+esm"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="world-canvas" aria-hidden="true"></canvas>
+      <canvas id="game-canvas" aria-label="Player avatar overlay"></canvas>
+
+      <div id="fx-layer" aria-hidden="true">
+        <div id="fx-scanlines" class="fx-scanlines"></div>
+        <div id="fx-vignette" class="fx-vignette"></div>
+        <div id="fx-grain" class="fx-grain"></div>
+        <div id="fx-aberration" class="fx-aberration"></div>
+        <div id="fx-flash" class="fx-flash"></div>
+        <div id="fx-impact" class="fx-impact"></div>
+      </div>
+
+      <div id="ui-layer">
+        <section id="menu-screen" class="screen visible">
+          <div class="menu-grid" aria-hidden="true"></div>
+          <button id="menu-settings-button" class="corner-icon" aria-label="Settings" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M19.43 12.98a7.94 7.94 0 0 0 .05-.98 7.94 7.94 0 0 0-.05-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.74 7.74 0 0 0-1.69-.98l-.38-2.65A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.42l-.38 2.65a7.74 7.74 0 0 0-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.06.65-.06.98s.02.66.06.98L2.45 14.63a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.09.73 1.69.98l.38 2.65A.5.5 0 0 0 10 22h4a.5.5 0 0 0 .5-.42l.38-2.65c.6-.25 1.17-.58 1.69-.98l2.49 1a.5.5 0 0 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z" fill="currentColor"/>
+            </svg>
+          </button>
+          <div class="menu-coins" aria-label="Coins">
+            <span class="coin-icon" aria-hidden="true">◇</span>
+            <span id="menu-coin-value" class="coin-amount">0</span>
+          </div>
+          <h1 class="title-glitch" data-text="Neon Runner">Neon Runner</h1>
+          <p class="menu-sub">Lanes: A / D or Arrow Keys &nbsp;&middot;&nbsp; Jump: Space / W / Up &nbsp;&middot;&nbsp; Mobile: swipe</p>
+          <div class="menu-actions">
+            <button id="start-button" class="cta">
+              <span class="cta-label">Start Run</span>
+              <span class="cta-glow" aria-hidden="true"></span>
+            </button>
+            <button id="shop-button" class="menu-secondary" type="button">Shop</button>
+          </div>
+          <p class="menu-prompt">// PRESS START</p>
+        </section>
+
+        <section id="hud" class="hud hidden">
+          <button id="pause-button" class="corner-icon" aria-label="Pause" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+              <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+            </svg>
+          </button>
+          <header class="hud-header">
+            <span class="hud-tag">NEON</span>
+            <span class="hud-divider">//</span>
+            <span class="hud-tag dim">RUN</span>
+            <span class="hud-pulse" aria-hidden="true"></span>
+          </header>
+          <div class="hud-row">
+            <div class="hud-block hud-score">
+              <span class="hud-bracket">[</span>
+              <div class="hud-stat">
+                <span class="hud-label">score</span>
+                <span id="score-value" class="hud-value">0</span>
+              </div>
+              <span class="hud-bracket">]</span>
+            </div>
+            <div class="hud-block hud-velocity">
+              <span class="hud-bracket">[</span>
+              <div class="hud-stat">
+                <span class="hud-label">velocity</span>
+                <span id="speed-value" class="hud-value">0.0</span>
+              </div>
+              <span class="hud-bracket">]</span>
+            </div>
+            <div class="hud-block hud-coins">
+              <span class="hud-bracket">[</span>
+              <div class="hud-stat">
+                <span class="hud-label">coins</span>
+                <span id="coin-value" class="hud-value">0</span>
+              </div>
+              <span class="hud-bracket">]</span>
+            </div>
+          </div>
+          <div id="score-popups" class="score-popups" aria-hidden="true"></div>
+        </section>
+
+        <section id="gameover-screen" class="screen hidden">
+          <div class="end-vignette" aria-hidden="true"></div>
+          <button id="end-settings-button" class="corner-icon" aria-label="Settings" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M19.43 12.98a7.94 7.94 0 0 0 .05-.98 7.94 7.94 0 0 0-.05-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.74 7.74 0 0 0-1.69-.98l-.38-2.65A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.42l-.38 2.65a7.74 7.74 0 0 0-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.06.65-.06.98s.02.66.06.98L2.45 14.63a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.09.73 1.69.98l.38 2.65A.5.5 0 0 0 10 22h4a.5.5 0 0 0 .5-.42l.38-2.65c.6-.25 1.17-.58 1.69-.98l2.49 1a.5.5 0 0 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z" fill="currentColor"/>
+            </svg>
+          </button>
+          <p class="eyebrow danger">// signal lost</p>
+          <h2 class="end-title">Run Closed</h2>
+          <p class="end-score-line">Final Score: <span id="final-score" class="end-score">0</span></p>
+          <p id="end-coins-line" class="end-coins-line">
+            <span class="coin-icon" aria-hidden="true">◇</span>
+            <span class="end-coins-earned">+<span id="end-coins-earned">0</span> coins</span>
+            <span class="end-coins-total">total <span id="end-coins-total">0</span></span>
+          </p>
+          <label for="player-name">Runner Name</label>
+          <input id="player-name" type="text" maxlength="18" placeholder="Enter your handle" autocomplete="off" />
+          <div class="end-actions">
+            <button id="submit-score-button">Log Score</button>
+            <button id="end-menu-button">Main Menu</button>
+            <button id="retry-button" class="cta">
+              <span class="cta-label">Retry Run</span>
+              <span class="cta-glow" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div id="leaderboard-list"></div>
+        </section>
+
+        <section id="pause-screen" class="screen modal hidden">
+          <h2 class="end-title">Paused</h2>
+          <div class="settings-row">
+            <label for="pause-volume">Volume</label>
+            <input id="pause-volume" type="range" min="0" max="100" step="1" />
+            <span id="pause-volume-value" class="volume-value">--</span>
+          </div>
+          <div class="end-actions">
+            <button id="resume-button" class="cta">
+              <span class="cta-label">Resume</span>
+              <span class="cta-glow" aria-hidden="true"></span>
+            </button>
+            <button id="quit-button">Quit to Menu</button>
+          </div>
+        </section>
+
+        <section id="countdown-screen" class="screen modal hidden countdown-overlay">
+          <div id="countdown-value" class="countdown-value">3</div>
+        </section>
+
+        <section id="settings-screen" class="screen modal hidden">
+          <h2 class="end-title">Settings</h2>
+          <div class="settings-row">
+            <label for="settings-volume">Volume</label>
+            <input id="settings-volume" type="range" min="0" max="100" step="1" />
+            <span id="settings-volume-value" class="volume-value">--</span>
+          </div>
+          <div class="end-actions">
+            <button id="settings-close" class="cta">
+              <span class="cta-label">Close</span>
+              <span class="cta-glow" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <section id="shop-screen" class="screen modal hidden">
+          <header class="shop-header">
+            <h2 class="end-title">Shop</h2>
+            <div class="shop-coins">
+              <span class="coin-icon" aria-hidden="true">◇</span>
+              <span id="shop-coin-value" class="coin-amount">0</span>
+            </div>
+          </header>
+          <div id="shop-grid" class="shop-grid" role="list"></div>
+          <div id="shop-confirm-panel" class="shop-confirm-panel hidden" aria-live="polite">
+            <p id="shop-confirm-text" class="shop-confirm-text"></p>
+            <div class="shop-confirm-actions">
+              <button id="shop-confirm-cancel" type="button">Cancel</button>
+              <button id="shop-confirm-yes" type="button" class="cta">
+                <span class="cta-label">Confirm purchase</span>
+                <span class="cta-glow" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <div class="end-actions">
+            <button id="shop-close" class="cta">
+              <span class="cta-label">Close</span>
+              <span class="cta-glow" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer id="brand-credit" class="brand-credit" aria-label="Powered by inx">
+      <span class="brand-credit-label">Powered by</span>
+      <img
+        class="brand-credit-logo"
+        src="/assets/branding/powered-by-inx.png"
+        onerror="this.onerror=null;this.src='/assets/branding/powered-by-inx.svg'"
+        width="132"
+        height="42"
+        alt="inx"
+        decoding="async"
+        fetchpriority="low"
+      />
+    </footer>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "neon-runner",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser-based neon endless runner rendered with PlayCanvas (world) and Three.js (player overlay).",
+  "scripts": {
+    "start": "node serve.mjs",
+    "serve": "node serve.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 8080"
+  },
+  "dependencies": {
+    "playcanvas": "^2.0.0",
+    "three": "^0.164.1"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
